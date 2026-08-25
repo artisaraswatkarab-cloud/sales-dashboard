@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales &amp; Revenue Analytics Dashboard</title>
+    <meta name="description" content="Real-time Sales and Revenue Analytics Dashboard powered by Supabase. Track KPIs, leaderboard, daily and monthly metrics.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js for Advanced Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <span class="brand-name">Nexus<span class="accent">Analytics</span></span>
+                </div>
+                <button class="icon-btn collapse-btn" id="toggleSidebar" title="Toggle Sidebar">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#analytics" class="nav-item" id="nav-analytics">
+                    <i data-lucide="line-chart"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#leaderboard-section" class="nav-item" id="nav-leaderboard">
+                    <i data-lucide="trophy"></i>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="#daily-section" class="nav-item" id="nav-daily">
+                    <i data-lucide="calendar"></i>
+                    <span>Daily Metrics</span>
+                </a>
+                <a href="#reports" class="nav-item" id="nav-reports">
+                    <i data-lucide="file-text"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar">
+                        <img src="profile.jpg" alt="User Profile">
+                        <span class="status-indicator"></span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Arti Saraswat</span>
+                        <span class="user-role">Sales Executive</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Header Navbar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle mobile menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="header-title">
+                        <h1>Sales Dashboard</h1>
+                        <p class="subtitle">Real-time revenue performance &amp; sales metrics</p>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Search Bar -->
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Search metrics, reps..." id="globalSearch" aria-label="Global search">
+                    </div>
+
+                    <!-- Date Picker Filter -->
+                    <div class="date-picker-wrapper">
+                        <i data-lucide="calendar"></i>
+                        <input type="date" id="reportDate" class="styled-date-input" aria-label="Report date">
+                    </div>
+
+                    <!-- Theme Switcher -->
+                    <button class="icon-btn" id="themeToggle" title="Switch Light/Dark Mode" aria-label="Toggle theme">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    <button class="icon-btn notification-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">
+                        <i data-lucide="bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <p>Fetching data&hellip;</p>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+            <!-- Dashboard Content Container -->
+            <div class="dashboard-body">
+
+                <!-- Primary KPI Stat Cards -->
+                <section class="cards" aria-label="Key Performance Indicators">
+
+                    <!-- Card 1: Today's Sales -->
+                    <div class="card kpi-card dark-accent">
+                        <div class="kpi-header">
+                            <div class="kpi-icon icon-blue">
+                                <i data-lucide="shopping-bag"></i>
+                            </div>
+                            <span class="badge badge-success" id="todaySalesBadge">+8.4% <i data-lucide="arrow-up-right"></i></span>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-title">Today's Sales</p>
+                            <h2 id="todaySales" class="kpi-value">--</h2>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="trend-text">Updated real-time from Supabase</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Today's Revenue -->
+                    <div class="card kpi-card emerald-accent">
+                        <div class="kpi-header">
+                            <div class="kpi-icon icon-emerald">
+                                <i data-lucide="indian-rupee"></i>
+                            </div>
+                            <span class="badge badge-success">+12.5% <i data-lucide="arrow-up-right"></i></span>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-title">Today's Revenue</p>
+                            <h2 id="todayRevenue" class="kpi-value">--</h2>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="trend-text">Gross daily earnings</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: MTD Sales -->
+                    <div class="card kpi-card violet-accent">
+                        <div class="kpi-header">
+                            <div class="kpi-icon icon-violet">
+                                <i data-lucide="bar-chart-3"></i>
+                            </div>
+                            <span class="badge badge-neutral">MTD Cumulative</span>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-title">MTD Sales</p>
+                            <h2 id="mtdSales" class="kpi-value">--</h2>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="trend-text">Month-to-Date total units</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: MTD Revenue -->
+                    <div class="card kpi-card amber-accent">
+                        <div class="kpi-header">
+                            <div class="kpi-icon icon-amber">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <span class="badge badge-success">+18.2% <i data-lucide="arrow-up-right"></i></span>
+                        </div>
+                        <div class="kpi-content">
+                            <p class="kpi-title">MTD Revenue</p>
+                            <h2 id="mtdRevenue" class="kpi-value">--</h2>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="trend-text">Month-to-Date revenue</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-grid" id="analytics" aria-label="Analytics Charts">
+
+                    <!-- Main Revenue Trend Line Chart -->
+                    <div class="chart-card wide-chart">
+                        <div class="card-header-flex">
+                            <div>
+                                <h3>Revenue &amp; Sales Trend</h3>
+                                <p class="card-subtitle">Daily revenue trajectory &amp; total sales volume</p>
+                            </div>
+                            <div class="chart-actions">
+                                <button class="btn-sm active" id="chartBtnDaily">Daily</button>
+                                <button class="btn-sm" id="chartBtnMonthly">Monthly</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="revenueTrendChart" aria-label="Revenue and Sales Trend Chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Leaderboard Share Doughnut Chart -->
+                    <div class="chart-card side-chart">
+                        <div class="card-header-flex">
+                            <div>
+                                <h3>Revenue by Representative</h3>
+                                <p class="card-subtitle">MTD Revenue share breakdown</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper doughnut-wrapper">
+                            <canvas id="repShareChart" aria-label="Revenue by Representative Doughnut Chart"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- Leaderboard & Monthly Split Section -->
+                <section class="content" id="leaderboard-section" aria-label="Leaderboard and Monthly Sales">
+
+                    <!-- Leaderboard Table Container -->
+                    <div class="table-box">
+                        <div class="card-header-flex">
+                            <div class="header-with-badge">
+                                <h3>Sales Leaderboard</h3>
+                                <span class="badge badge-primary">Top Performers</span>
+                            </div>
+                            <div class="table-search">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="leaderboardSearch" placeholder="Filter rep name..." aria-label="Filter leaderboard by rep name">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table aria-label="Sales Leaderboard Table">
+                                <thead>
+                                    <tr>
+                                        <th>Representative</th>
+                                        <th>Today Sales</th>
+                                        <th>MTD Sales</th>
+                                        <th>MTD Revenue</th>
+                                        <th>Performance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboard">
+                                    <!-- Populated dynamically via script.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Sales Panel -->
+                    <div class="side">
+                        <div class="card-header-flex">
+                            <h3>Monthly Sales</h3>
+                            <i data-lucide="calendar-days" class="text-muted"></i>
+                        </div>
+                        <p class="card-subtitle">Historical month-wise sales volume</p>
+
+                        <div id="monthlyList" class="monthly-list-container">
+                            <!-- Populated dynamically via script.js -->
+                        </div>
+
+                        <!-- Bar chart visualization for monthly metrics -->
+                        <div class="mini-chart-container">
+                            <canvas id="monthlyBarChart" aria-label="Monthly Sales Bar Chart"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- Daily Metrics Section -->
+                <section class="daily" id="daily-section" aria-label="Daily Performance Breakdown">
+                    <div class="card-header-flex">
+                        <div>
+                            <h3>Daily Performance Breakdown</h3>
+                            <p class="card-subtitle">Granular daily order log &amp; total revenue earned</p>
+                        </div>
+                        <div class="table-actions">
+                            <div class="table-search">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="dailySearch" placeholder="Search date or revenue..." aria-label="Search daily metrics">
+                            </div>
+                            <button class="btn-export" id="exportDailyCsv" aria-label="Export daily metrics as CSV">
+                                <i data-lucide="download"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table aria-label="Daily Metrics Table">
+                            <thead>
+                                <tr>
+                                    <th>Order Date</th>
+                                    <th>No. of Sales</th>
+                                    <th>Total Revenue</th>
+                                    <th>Avg Order Value</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyTable">
+                                <!-- Populated dynamically via script.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script File -->
+    <script src="script.js"></script>
+</body>
+
+</html>
